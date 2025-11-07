@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz: Metodologia Cascata 💧</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#60a5fa;--muted:#9aa4b2}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:#e6eef6;background:linear-gradient(180deg,#071027 0%,#071a2b 100%);}
+    .wrap{max-width:900px;margin:28px auto;padding:18px;display:grid;gap:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo h1{font-size:20px;margin:0}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:14px;box-shadow:0 6px 20px rgba(2,6,23,0.6);}
+    .question-area{display:grid;gap:12px}
+    .qnum{font-size:13px;color:var(--muted)}
+    .qtext{font-size:18px;line-height:1.3}
+    .options{display:grid;gap:10px}
+    .opt{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;display:flex;align-items:center;gap:12px;font-size:15px;background-color:rgba(255,255,255,0.05);color:#fff;}
+    .opt:active{transform:translateY(1px)}
+    .opt.disabled{opacity:0.6;pointer-events:none}
+    .opt.correct{background:linear-gradient(90deg,rgba(110,231,183,0.12),rgba(110,231,183,0.06));border-color:rgba(110,231,183,0.25)}
+    .opt.wrong{background:linear-gradient(90deg,rgba(255,111,111,0.06),rgba(255,111,111,0.03));border-color:rgba(255,111,111,0.18)}
+    .feedback{font-weight:600}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:10px;color:inherit;cursor:pointer}
+    .primary{background:linear-gradient(90deg,#3b82f6,#06b6d4);border:none;color:#052024}
+    .muted{color:var(--muted)}
+    .progress{height:10px;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,#06b6d4,#3b82f6)}
+    .summary{display:grid;gap:12px;align-items:center;text-align:center}
+    .score{font-size:28px;font-weight:700}
+    footer{font-size:13px;color:var(--muted);text-align:center}
+    @media(min-width:720px){.wrap{padding:28px}.qtext{font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div style="font-size:28px">💧</div>
+        <div>
+          <h1>Quiz: Metodologia Cascata 🌊</h1>
+          <div class="muted">Feedback imediato • perguntas embaralhadas • revisão final</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="muted" id="progressTxt">Pergunta 0 / 0</div>
+        <div style="width:160px" class="progress"><i id="progressBar" style="width:0%"></i></div>
+        <button id="restartBtn">🔁 Reiniciar</button>
+      </div>
+    </header>
+
+    <main class="card question-area" id="mainCard">
+      <div id="quizRoot"></div>
+    </main>
+
+    <footer class="card muted">
+      <div>💦 Desenvolvido para testar seus conhecimentos sobre o Modelo Cascata.</div>
+    </footer>
+  </div>
+
+  <script>
+    const QUESTIONS_ORIG = [
+      {id:1,q:'Qual das alternativas representa uma limitação estrutural da metodologia cascata em projetos de software com alta incerteza?',opts:[
+        'Permite prototipagem rápida para validação de ideias',
+        'Adapta-se facilmente a mudanças de escopo durante o desenvolvimento',
+        'Requer conclusão de cada fase antes de iniciar a próxima',
+        'Utiliza ciclos curtos de feedback com o cliente'],correct:2},
+      {id:2,q:'Uma das principais críticas ao Método Waterfall é a sua rigidez e dificuldade em lidar com mudanças nos requisitos. Em qual ponto do ciclo de desenvolvimento, segundo este método, o custo de implementar uma grande mudança é geralmente mais elevado?',opts:[
+        'No início, durante a fase de Análise de Requisitos.',
+        'Na fase intermediária, durante o Design ou a Implementação.',
+        'No final, durante a fase de Teste ou após a Entrega (Manutenção).',
+        'O custo é uniforme em todas as fases, pois o método é bem documentado.'],correct:2},
+      {id:3,q:'Na metodologia cascata, qual das seguintes afirmações representa um risco crítico associado à fase de requisitos?',opts:[
+        'A documentação excessiva impede a flexibilidade do projeto',
+        'A validação dos requisitos ocorre apenas após a implementação',
+        'A coleta de requisitos é contínua durante todas as fases',
+        'A fase de requisitos permite mudanças frequentes e iterativas'],correct:1},
+      {id:4,q:'Em qual cenário de projeto o Modelo Waterfall é tipicamente considerado a abordagem mais apropriada?',opts:[
+        'Projetos de pesquisa e desenvolvimento inovadores com alta incerteza tecnológica.',
+        'Projetos que exigem entregas frequentes e a inspeção contínua do cliente sobre funcionalidades parciais.',
+        'Projetos em que os requisitos são bem compreendidos, estáveis e o produto final é claramente definido desde o início.',
+        'Projetos com equipes pequenas e distribuição geográfica dispersa.'],correct:2},
+      {id:5,q:'O modelo Cascata é caracterizado principalmente por:',opts:[
+        'Desenvolvimento iterativo, com entregas contínuas e flexíveis.',
+        'Execução paralela das etapas de desenvolvimento.',
+        'Sequência linear de fases, onde cada etapa deve ser concluída antes da próxima começar.',
+        'Integração contínua e testes automáticos desde o início do projeto.'],correct:2},
+      {id:6,q:'Qual das alternativas a seguir representa uma desvantagem do modelo Cascata?',opts:[
+        'Boa documentação e clareza nas etapas do projeto.',
+        'Dificuldade em adaptar mudanças após o início do projeto.',
+        'Facilidade em revisar requisitos durante o processo.',
+        'Entregas rápidas e frequentes de partes do produto.'],correct:1},
+      {id:7,q:'Em qual situação o modelo Cascata é mais indicado para uso?',opts:[
+        'Projetos que exigem mudanças constantes nos requisitos.',
+        'Desenvolvimento de produtos inovadores com muita incerteza.',
+        'Projetos com requisitos bem definidos e estáveis desde o início.',
+        'Equipes que trabalham de forma autogerenciada e adaptável.'],correct:2},
+      {id:8,q:'Qual das opções representa corretamente a sequência de fases no modelo Cascata?',opts:[
+        'Requisitos → Análise → Projeto → Implementação → Testes → Manutenção',
+        'Planejamento → Execução → Avaliação → Revisão → Entrega',
+        'Design → Codificação → Teste → Requisitos → Manutenção',
+        'Análise → Implementação → Teste → Planejamento'],correct:0},
+      {id:9,q:'No Método Waterfall (Cascata), a transição de uma fase para a próxima é obrigatoriamente formalizada. Qual das opções abaixo descreve a principal função dos documentos de entrega (deliverables) ao final de cada fase?',opts:[
+        'Servir como um feedback loop rápido para o cliente sobre a usabilidade.',
+        'Ser um baseline completo e aprovado que deve ser mantido inalterado para as fases subsequentes.',
+        'Eliminar a necessidade de testes formais, focando apenas na codificação.',
+        'Permitir o paralelismo, onde a próxima fase pode começar antes que a anterior esteja totalmente concluída.'],correct:1},
+      {id:10,q:'O Modelo Waterfall é mais eficaz e menos arriscado em um tipo específico de projeto. Qual das seguintes características define o projeto ideal para a aplicação da metodologia Cascata?',opts:[
+        'Projetos de longo prazo (mais de um ano) com alto nível de incerteza tecnológica.',
+        'Projetos de inovação onde o cliente não tem certeza dos requisitos finais e deseja ciclos de feedback curtos.',
+        'Projetos com requisitos extremamente estáveis, bem definidos desde o início e com pouca ou nenhuma probabilidade de alteração no escopo.',
+        'Projetos em que a entrega de um produto minimamente viável (MVP) é a prioridade máxima.'],correct:2}
+    ];
+
+    function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;}
+    function prepareQuestions(){const qs=shuffle(QUESTIONS_ORIG);return qs.map(item=>{const opts=item.opts.map((t,i)=>({text:t,origIndex:i}));const shuffled=shuffle(opts);const correctIndex=shuffled.findIndex(o=>o.origIndex===item.correct);return{id:item.id,q:item.q,opts:shuffled,correct:correctIndex}});}
+    
+    let questions=prepareQuestions();let currentIndex=0;let score=0;
+    const root=document.getElementById('quizRoot');
+    const progressTxt=document.getElementById('progressTxt');
+    const progressBar=document.getElementById('progressBar');
+    const restartBtn=document.getElementById('restartBtn');
+
+    restartBtn.addEventListener('click',()=>{questions=prepareQuestions();currentIndex=0;score=0;renderQuestion();});
+
+    function renderQuestion(){
+      if(currentIndex>=questions.length){renderSummary();return;}
+      const item=questions[currentIndex];
+      progressTxt.textContent=`Pergunta ${currentIndex+1} / ${questions.length}`;
+      progressBar.style.width=Math.round((currentIndex/questions.length)*100)+'%';
+      root.innerHTML=`
+        <div class="qnum">Pergunta ${currentIndex+1}</div>
+        <div class="qtext">${emojiForIndex(currentIndex)} ${item.q}</div>
+        <div class="options" id="opts"></div>
+        <div id="fb" class="feedback"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div class="muted">Progresso: ${currentIndex+1}/${questions.length}</div>
+          <div>
+            <button id="skipBtn">⏭️ Pular</button>
+            <button id="nextBtn" class="primary" style="display:none">Próxima ➜</button>
+          </div>
+        </div>`;
+      const optsRoot=document.getElementById('opts');
+      item.opts.forEach((o,idx)=>{
+        const b=document.createElement('button');
+        b.className='opt';
+        b.innerHTML=`<strong>${String.fromCharCode(65+idx)}.</strong> ${o.text}`;
+        b.addEventListener('click',()=>onAnswer(idx,b));
+        optsRoot.appendChild(b);
+      });
+      document.getElementById('skipBtn').addEventListener('click',()=>{showFeedback(false,item.correct);});
+      document.getElementById('nextBtn').addEventListener('click',()=>{currentIndex++;renderQuestion();});
+    }
+
+    function onAnswer(selectedIdx,btn){
+      const item=questions[currentIndex];
+      const correct=item.correct;
+      const optsBtns=document.querySelectorAll('.opt');
+      optsBtns.forEach((b,i)=>{b.classList.add('disabled');b.disabled=true;if(i===correct)b.classList.add('correct');});
+      if(selectedIdx===correct){btn.classList.add('correct');score++;showFeedback(true,correct);}
+      else{btn.classList.add('wrong');showFeedback(false,correct);}
+    }
+
+    function showFeedback(ok,correctIdx){
+      const fb=document.getElementById('fb');
+      fb.innerHTML=ok?'✅ <strong>Correto!</strong>':'❌ <strong>Errado.</strong> Resposta correta: <strong>'+String.fromCharCode(65+correctIdx)+'.</strong>';
+      document.getElementById('nextBtn').style.display='inline-block';
+      progressBar.style.width=Math.round(((currentIndex+1)/questions.length)*100)+'%';
+    }
+
+    function renderSummary(){
+      progressTxt.textContent=`Finalizado — ${questions.length} perguntas`;
+      progressBar.style.width='100%';
+      root.innerHTML=`
+        <div class="summary">
+          <div style="font-size:40px">🏗️</div>
+          <div class="score">Você acertou ${score} de ${questions.length}</div>
+          <div class="muted">Taxa: ${Math.round((score/questions.length)*100)}%</div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+            <button id="reviewBtn">🔍 Rever perguntas</button>
+            <button id="restartBtn2" class="primary">🔄 Reiniciar</button>
+          </div>
+        </div>`;
+      document.getElementById('restartBtn2').addEventListener('click',()=>{questions=prepareQuestions();currentIndex=0;score=0;renderQuestion();});
+      document.getElementById('reviewBtn').addEventListener('click',()=>reviewAnswers());
+    }
+
+    function reviewAnswers(){
+      root.innerHTML='<h3>🔎 Revisão das Perguntas</h3>';
+      questions.forEach((it)=>{
+        const div=document.createElement('div');
+        div.className='card';div.style.marginTop='12px';
+        const inner=it.opts.map((o,idx)=>{
+          const mark=idx===it.correct?'✅':'▫️';
+          return `<div style="padding:8px;border-radius:8px;margin-bottom:6px;border:1px solid rgba(255,255,255,0.03)">${mark} <strong>${String.fromCharCode(65+idx)}.</strong> ${o.text}</div>`;
+        }).join('');
+        div.innerHTML=`<div style="font-weight:700">${it.q}</div><div style="margin-top:8px">${inner}</div>`;
+        root.appendChild(div);
+      });
+    }
+
+    function emojiForIndex(i){
+      const list=['💧','🌊','🏗️','💦','🧱','🪜','🧩','🚰','🔧','📘'];
+      return list[i%list.length];
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
+
